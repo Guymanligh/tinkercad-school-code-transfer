@@ -3,7 +3,7 @@
 Servo myServo;
 
 const int pirPin = 7;     // Пин PIR-датчика движения
-const int ledPin = 8;     // Пин светодиода
+const int ledPin = 8;     // Пин красного светодиода
 const int servoPin = 9;   // Пин сервопривода
 const int tempPin = A0;   // Пин датчика температуры TMP36
 
@@ -13,11 +13,20 @@ void setup() {
   myServo.attach(servoPin);
   
   myServo.write(0);       // Исходное положение сервопривода (0 градусов)
-  Serial.begin(9600);     // Запуск монитора порта для проверки температуры
+  Serial.begin(9600);     // Запуск монитора порта
 }
 
 void loop() {
-  // 1. Считываем температуру с датчика TMP36
+  // 1. Обработка датчика движения -> Красный светодиод
+  int motionDetected = digitalRead(pirPin);
+  
+  if (motionDetected == HIGH) {
+    digitalWrite(ledPin, HIGH); // Есть движение — красный светодиод горит
+  } else {
+    digitalWrite(ledPin, LOW);  // Движения нет — светодиод выключен
+  }
+
+  // 2. Обработка датчика температуры -> Сервопривод
   int sensorValue = analogRead(tempPin);
   float voltage = sensorValue * (5.0 / 1023.0);
   float temperatureC = (voltage - 0.5) * 100.0;
@@ -26,17 +35,12 @@ void loop() {
   Serial.print(temperatureC);
   Serial.println(" °C");
 
-  // 2. Считываем сигнал с датчика движения
-  int motionDetected = digitalRead(pirPin);
-
-  // Логика работы: если есть движение ИЛИ температура выше 30 °C
-  if (motionDetected == HIGH || temperatureC > 30.0) {
-    digitalWrite(ledPin, HIGH); // Включаем светодиод
-    myServo.write(90);          // Поворачиваем сервопривод на 90 градусов
+  // Если температура меньше 20 °C — поворачиваем сервопривод на 90°
+  if (temperatureC < 20.0) {
+    myServo.write(90);
   } else {
-    digitalWrite(ledPin, LOW);  // Выключаем светодиод
-    myServo.write(0);           // Возвращаем сервопривод в исходное положение
+    myServo.write(0);
   }
 
-  delay(200); // Небольшая задержка для стабильности
+  delay(200);
 }
