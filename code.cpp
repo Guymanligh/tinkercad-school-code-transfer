@@ -1,12 +1,12 @@
-const int motionSensor = 2;
-const int lightSensor = A0;
-const int tempSensor = A1;
+int pir = 2;
+int ldr = A0;
+int tmp = A1;
 
-const int lamp = 9;
-const int fan = 10;
+int lamp = 9;
+int fan = 10;
 
 void setup() {
-  pinMode(motionSensor, INPUT);
+  pinMode(pir, INPUT);
   pinMode(lamp, OUTPUT);
   pinMode(fan, OUTPUT);
 
@@ -14,28 +14,35 @@ void setup() {
 }
 
 void loop() {
-  int motion = digitalRead(motionSensor);
-  int light = analogRead(lightSensor);
+  int motion = digitalRead(pir);
+  int light = analogRead(ldr);
 
-  int tempValue = analogRead(tempSensor);
-  float voltage = tempValue * (5.0 / 1023.0);
+  int sensorValue = analogRead(tmp);
+
+  float voltage = sensorValue * 5.0 / 1023.0;
   float temperature = (voltage - 0.5) * 100.0;
 
-  // Автоматическое освещение
+  // Свет включается при движении и темноте
   if (motion == HIGH && light < 500) {
     digitalWrite(lamp, HIGH);
   } else {
     digitalWrite(lamp, LOW);
   }
 
-  // Автоматическая вентиляция
+  // Вентилятор включается при температуре выше 28
   if (temperature > 28) {
     digitalWrite(fan, HIGH);
   } else {
     digitalWrite(fan, LOW);
   }
 
-  Serial.print("Temperature: ");
+  Serial.print("Motion: ");
+  Serial.print(motion);
+
+  Serial.print(" Light: ");
+  Serial.print(light);
+
+  Serial.print(" Temperature: ");
   Serial.println(temperature);
 
   delay(500);
